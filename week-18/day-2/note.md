@@ -1,66 +1,53 @@
-# HashiCorp Vault Installation, Initialization, Seal & Unseal
+# Day 2 | Vault Installation and Initialization
 
-ဒီ Lab မှာ macOS ပေါ်မှာ HashiCorp Vault ကို install လုပ်ပြီး Integrated Storage (Raft) သုံးထားတဲ့ Single-node Vault Server တစ်ခုကို ကိုယ်တိုင်တည်ဆောက်ပါမယ်။
+မနေ့ကတော့ HashiCorp Vault ကို ဘာကြောင့် အသုံးပြုသင့်လဲ၊ Secret Management မှာ ဘာပြဿနာတွေ ရှိနိုင်လဲနဲ့ Vault ရဲ့ အခြေခံ Concept တွေအကြောင်း ပြောပြခဲ့ပြီး ဖြစ်ပါတယ်။
 
-အဓိကလေ့လာမယ့်အရာတွေက—
+ဒီနေ့မှာတော့ macOS ပေါ်မှာ Vault ကို Install လုပ်ပြီး Integrated Storage ဖြစ်တဲ့ Raft ကို အသုံးပြုထားတဲ့ Single-node Vault Server တစ်ခုကို လက်တွေ့တည်ဆောက်သွားပါမယ်။
 
-- Homebrew နဲ့ Vault install လုပ်ခြင်း
-- `vault.hcl` server configuration ရေးခြင်း
-- Normal Vault Server ကို run ခြင်း
-- Vault ကို ပထမဆုံး initialize လုပ်ခြင်း
-- Seal နှင့် Unseal state ကို စမ်းသပ်ခြင်း
-- CLI နှင့် Web UI ကနေ login ဝင်ခြင်း
-- Server restart ပြီး data persistence ကိုစစ်ခြင်း
+ဒီ Lab မှာ `vault server -dev` ကို အသုံးမပြုပါဘူး။ Dev Mode က Vault ကို Auto Initialize နဲ့ Auto Unseal လုပ်ပေးတဲ့အတွက် စမ်းသပ်ဖို့လွယ်ပေမယ့် Vault Server တစ်ခုရဲ့ Initialize, Seal နဲ့ Unseal Process တွေကို နားလည်ဖို့တော့ မလုံလောက်ပါဘူး။
 
-Lab Environment:
+ဒါကြောင့် ဒီနေ့မှာ Normal Vault Server တစ်ခုကို Configuration File နဲ့ Run ပြီး Process အကုန်လုံးကို ကိုယ်တိုင် ပြုလုပ်သွားမှာ ဖြစ်ပါတယ်။
 
-```text
-Operating System : macOS
-Package Manager  : Homebrew
-Vault Mode       : Single-node server (not dev mode)
-Storage          : Integrated Storage (Raft)
-Local Address    : http://127.0.0.1:8200
-```
+> ဒီ Configuration က Local Lab အတွက်ပဲ ဖြစ်ပါတယ်။ HTTP နဲ့ Localhost Listener ကို အသုံးပြုထားတာဖြစ်ပြီး Production Configuration မဟုတ်ပါဘူး။ Port `8200` ကို Internet ပေါ် တိုက်ရိုက်မဖွင့်ပါနဲ့။ Lab ပြုလုပ်နေစဉ်ရရှိလာမယ့် Unseal Key နဲ့ Root Token ကို GitHub, Screenshot နဲ့ Screen Recording ထဲမှာ မပြမိအောင် သတိထားပါ။
 
-> ဒီ configuration က local lab အတွက်ပဲဖြစ်ပါတယ်။ HTTP, localhost listener နဲ့ `disable_mlock` ကို ရိုးရှင်းအောင်သုံးထားတာဖြစ်ပြီး Production configuration မဟုတ်ပါဘူး။ Port `8200` ကို Internet ပေါ် တိုက်ရိုက်မဖွင့်ပါနဲ့။ Unseal Key နဲ့ Root Token ကို screenshot, note, GitHub repository သို့မဟုတ် screen recording ထဲ မပြပါနဲ့။
+## Homebrew ရှိမရှိ စစ်ပါမယ်
 
-## 1. macOS မှာ Vault Install လုပ်မယ်
-
-Homebrew ရှိမရှိ အရင်စစ်ပါ။
+macOS မှာ Vault ကို Install လုပ်ဖို့ Homebrew ကို အသုံးပြုပါမယ်။ အရင်ဆုံး ကိုယ့်စက်မှာ Homebrew ရှိမရှိ စစ်ပါ။
 
 ```bash
 brew --version
 ```
 
-HashiCorp tap ကိုထည့်ပြီး Vault ကို install လုပ်ပါ။
+Homebrew Version ထွက်လာရင် ဆက်လုပ်လို့ရပါပြီ။ `brew: command not found` ဆိုပြီး Error တက်နေရင် [Homebrew Official Website](https://brew.sh/) က Installation Command ကို အသုံးပြုပြီး Homebrew ကို အရင် Install လုပ်ပေးဖို့ လိုအပ်ပါတယ်။
+
+## Vault ကို Install လုပ်ပါမယ်
+
+HashiCorp ရဲ့ Official Homebrew Tap ကိုထည့်ပြီး Vault ကို Install လုပ်ပါမယ်။
 
 ```bash
 brew tap hashicorp/tap
 brew install hashicorp/tap/vault
 ```
 
-Installation ပြီးရင် version စစ်ပါ။
+Installation ပြီးသွားရင် Vault CLI ကို အသုံးပြုလို့ရပြီလားဆိုတာ Version စစ်ကြည့်ပါ။
 
 ```bash
 vault version
 ```
 
-Version number ထွက်လာရင် Vault CLI ကိုအသုံးပြုလို့ရပါပြီ။
+Vault Version ထွက်လာရင် Installation အဆင်ပြေပါတယ်။
 
-## 2. Lab Folder ပြင်ဆင်မယ်
+## Vault Lab Folder တည်ဆောက်ပါမယ်
+
+Vault Configuration နဲ့ Raft Data တွေကို တစ်နေရာတည်းမှာ စနစ်တကျထားဖို့ `vault-lab` Folder တစ်ခု တည်ဆောက်ပါမယ်။
 
 ```bash
 mkdir -p ~/vault-lab/vault-data
 cd ~/vault-lab
-```
-
-Server configuration အတွက် `vault.hcl` file တည်ဆောက်ပါ။
-
-```bash
 touch vault.hcl
 ```
 
-Folder structure က အောက်ပါပုံစံဖြစ်ရပါမယ်။
+Command တွေ Run ပြီးသွားရင် Folder Structure က အောက်ပါပုံစံ ဖြစ်နေပါမယ်။
 
 ```text
 ~/vault-lab/
@@ -68,9 +55,11 @@ Folder structure က အောက်ပါပုံစံဖြစ်ရပါ�
 └── vault-data/
 ```
 
-## 3. `vault.hcl` ရေးမယ်
+`vault.hcl` က Vault Server Configuration File ဖြစ်ပြီး `vault-data` ကတော့ Raft Storage Data တွေ သိမ်းမယ့် Directory ဖြစ်ပါတယ်။
 
-`~/vault-lab/vault.hcl` ကို editor နဲ့ဖွင့်ပြီး အောက်ပါ configuration ကိုထည့်ပါ။
+## Vault Server Configuration ရေးပါမယ်
+
+`vault.hcl` File ကို ကိုယ်အသုံးပြုတဲ့ Editor နဲ့ဖွင့်ပြီး အောက်ပါ Configuration ကို ထည့်ပါ။
 
 ```hcl
 ui = true
@@ -91,233 +80,224 @@ cluster_addr = "https://127.0.0.1:8201"
 disable_mlock = true
 ```
 
-| Setting | အသုံးပြုပုံ |
-|---|---|
-| `ui = true` | Vault Web UI ကိုဖွင့်ပေးပါတယ်။ |
-| `storage "raft"` | Vault data ကို local disk ပေါ် persistent သိမ်းပေးပါတယ်။ |
-| `path` | Raft data သိမ်းမယ့် directory ဖြစ်ပါတယ်။ |
-| `node_id` | Vault node ရဲ့ unique identifier ဖြစ်ပါတယ်။ |
-| `listener` | Localhost ရဲ့ TCP port `8200` မှာ request လက်ခံပါတယ်။ |
-| `tls_disable = true` | Local lab အတွက် HTTP ကိုသုံးထားပါတယ်။ |
-| `api_addr` | Client တွေ Vault ကိုဆက်သွယ်မယ့် address ဖြစ်ပါတယ်။ |
-| `cluster_addr` | Vault node အချင်းချင်းဆက်သွယ်မယ့် internal address ဖြစ်ပါတယ်။ |
-| `disable_mlock = true` | ဒီ local lab environment အတွက် `mlock` ကိုပိတ်ထားပါတယ်။ |
+ဒီ Configuration မှာ `ui = true` ကို အသုံးပြုထားတဲ့အတွက် Vault Web UI ကို ဖွင့်လို့ရပါမယ်။
 
-Raft path ကို `./vault-data` လို့ relative path သုံးထားတဲ့အတွက် Vault Server ကို `~/vault-lab` directory ထဲကနေ run ပါမယ်။
+Storage Backend အနေနဲ့ `raft` ကို အသုံးပြုထားပြီး Vault Data တွေကို `./vault-data` Directory ထဲမှာ သိမ်းပေးမှာ ဖြစ်ပါတယ်။ `node_id` ကတော့ ဒီ Vault Node ကို သတ်မှတ်ပေးထားတဲ့ Unique Name ဖြစ်ပါတယ်။
 
-## 4. Vault Server ကို Run မယ် — Terminal 1
+Listener က `127.0.0.1:8200` မှာ Request လက်ခံမှာ ဖြစ်တဲ့အတွက် ကိုယ့်စက်ထဲကနေပဲ Access လုပ်နိုင်ပါမယ်။ `tls_disable = true` ကို အသုံးပြုထားတာကလည်း Local Lab အတွက်ပဲ ဖြစ်ပါတယ်။ Production မှာ TLS မပါဘဲ Vault ကို အသုံးမပြုသင့်ပါဘူး။
+
+Raft Storage Path ကို Relative Path ဖြစ်တဲ့ `./vault-data` လို့ ရေးထားတဲ့အတွက် Vault Server ကို `~/vault-lab` Folder ထဲကနေ Run ပေးဖို့ လိုအပ်ပါတယ်။
+
+## Vault Server ကို Run ပါမယ်
+
+Terminal 1 မှာ အောက်ပါ Command ကို Run ပါ။
 
 ```bash
 cd ~/vault-lab
 vault server -config=./vault.hcl
 ```
 
-Vault Server စတင်ပြီး log တွေထွက်လာပါမယ်။ **Terminal 1 ကို မပိတ်ပါနဲ့။**
+Vault Server စတင်ပြီး Configuration Information နဲ့ Server Log တွေ ထွက်လာပါမယ်။ ဒီ Terminal က Vault Server Run နေတဲ့ Terminal ဖြစ်တဲ့အတွက် မပိတ်ဘဲ ဆက်ဖွင့်ထားပါ။
 
-> ဒီ command က normal Vault Server ကို run တာဖြစ်ပါတယ်။ `vault server -dev` မဟုတ်တဲ့အတွက် Vault က auto initialize နဲ့ auto unseal မလုပ်ပါဘူး။
+ဒီ Command က Normal Vault Server ကို Run တာဖြစ်ပါတယ်။ `vault server -dev` မဟုတ်တဲ့အတွက် Vault က သူ့ဘာသာ Auto Initialize ဒါမှမဟုတ် Auto Unseal လုပ်ပေးမှာ မဟုတ်ပါဘူး။
 
-## 5. Vault Status စစ်မယ် — Terminal 2
+## Vault CLI ကနေ Server ဆီ ချိတ်ဆက်ပါမယ်
 
-Terminal အသစ်တစ်ခုဖွင့်ပြီး Vault CLI ကဆက်သွယ်မယ့် address ကိုသတ်မှတ်ပါ။
+Terminal အသစ်တစ်ခုကို Terminal 2 အနေနဲ့ ဖွင့်ပါ။ Vault CLI က ဘယ် Address ကို ဆက်သွယ်ရမလဲ သိနိုင်ဖို့ `VAULT_ADDR` Environment Variable ကို သတ်မှတ်ပေးပါမယ်။
 
 ```bash
 export VAULT_ADDR="http://127.0.0.1:8200"
+```
+
+ပြီးရင် Vault Status ကို စစ်ကြည့်ပါ။
+
+```bash
 vault status
 ```
 
-Initialize မလုပ်ခင် status က အောက်ပါပုံစံဖြစ်ပါမယ်။
+Vault ကို Initialize မလုပ်ရသေးတဲ့အတွက် Result က အောက်ပါပုံစံ ဖြစ်နေပါမယ်။
 
 ```text
 Initialized    false
 Sealed         true
 ```
 
-Initialize သို့မဟုတ် Unseal မလုပ်ရသေးခင် command exit status က non-zero ဖြစ်နိုင်ပါတယ်။ ဒီနေရာမှာ `Initialized` နဲ့ `Sealed` state ကိုအဓိကကြည့်ပါ။
+ဒီအချိန်မှာ Command Exit Code က Non-zero ဖြစ်နိုင်ပါတယ်။ အဓိကကြည့်ရမှာက Vault Server ကို ချိတ်ဆက်လို့ရနေပြီး `Initialized false` နဲ့ `Sealed true` ဖြစ်နေတာပါ။
 
-## 6. Vault ကို Initialize လုပ်မယ်
+## Vault ကို Initialize လုပ်ပါမယ်
+
+Vault Storage အသစ်တစ်ခုကို စတင်အသုံးပြုဖို့ Initialization တစ်ကြိမ် ပြုလုပ်ပေးရပါတယ်။
+
+ဒီ Local Lab မှာ လွယ်ကူအောင် Key Share တစ်ခုနဲ့ Threshold တစ်ခုကိုပဲ အသုံးပြုပါမယ်။
 
 ```bash
 vault operator init -key-shares=1 -key-threshold=1
 ```
 
-ဒီ Lab မှာ လွယ်ကူအောင် Unseal Key Share တစ်ခုနဲ့ Threshold တစ်ခုကိုသုံးထားပါတယ်။ Production မှာ key shares တွေကို လူတစ်ယောက်တည်းဆီ မထားဘဲ recovery process သေချာစီစဉ်ရပါမယ်။
-
-Command run ပြီးရင် အောက်ပါ sensitive values နှစ်ခုရပါမယ်။
+Command Run ပြီးသွားရင် Unseal Key နဲ့ Initial Root Token ထွက်လာပါမယ်။
 
 ```text
 Unseal Key 1: <keep-this-private>
 Initial Root Token: <keep-this-private>
 ```
 
-Unseal Key နဲ့ Root Token ကို လုံခြုံတဲ့နေရာမှာသိမ်းပါ။ ဒီ values ပျောက်သွားရင် lab ကိုဆက်လုပ်လို့မရပါဘူး။
+ဒီ Value နှစ်ခုလုံးက Sensitive Information ဖြစ်တဲ့အတွက် လုံခြုံတဲ့နေရာမှာ သိမ်းထားပါ။ Article, GitHub Repository, Screenshot နဲ့ Screen Recording ထဲကို တန်ဖိုးအစစ် မထည့်ပါနဲ့။
 
-## 7. Sealed State ကိုစစ်မယ်
+Production Environment မှာတော့ Unseal Key Share အားလုံးကို လူတစ်ယောက်တည်းဆီမှာ ထားတာမျိုး မလုပ်သင့်ပါဘူး။ Key Shares, Threshold နဲ့ Recovery Process တွေကို သေချာစီစဉ်ထားဖို့ လိုအပ်ပါတယ်။
+
+Initialization ပြီးသွားပြီလားဆိုတာ Status ပြန်စစ်ကြည့်ပါ။
 
 ```bash
 vault status
 ```
-
-Expected result:
 
 ```text
 Initialized    true
 Sealed         true
 ```
 
-Vault က initialize ဖြစ်သွားပေမယ့် sealed ဖြစ်နေသေးတဲ့အတွက် normal secret operations တွေကို မလုပ်နိုင်သေးပါဘူး။
+Vault က Initialize ဖြစ်သွားပေမယ့် Sealed ဖြစ်နေသေးတဲ့အတွက် Secret Read နဲ့ Write Operations တွေကို မလုပ်နိုင်သေးပါဘူး။
 
-## 8. Vault ကို Unseal လုပ်မယ်
+## Vault ကို Unseal လုပ်ပါမယ်
+
+Vault ရဲ့ Encryption Barrier ကို ဖွင့်ဖို့ `vault operator unseal` Command ကို အသုံးပြုပါမယ်။
 
 ```bash
 vault operator unseal
 ```
 
-Prompt ပေါ်လာရင် Step 6 မှာသိမ်းထားတဲ့ **Unseal Key** ကိုထည့်ပါ။
+Prompt ပေါ်လာရင် Initialization လုပ်တုန်းက ရရှိထားတဲ့ Unseal Key ကို ထည့်ပါ။
 
-> Unseal Key ကို command နောက်မှာ တန်းမရေးပါနဲ့။ Shell history နဲ့ screen recording ထဲ ကျန်ခဲ့နိုင်ပါတယ်။
+Unseal Key ကို Command နောက်မှာ တိုက်ရိုက်ရေးတာမျိုး မလုပ်သင့်ပါဘူး။ Shell History ထဲမှာ ကျန်နေနိုင်တဲ့အတွက် Prompt ကနေ ထည့်ပေးတာ ပိုကောင်းပါတယ်။
 
-Status ပြန်စစ်ပါ။
+ပြီးရင် Status ပြန်စစ်ပါ။
 
 ```bash
 vault status
 ```
-
-Expected result:
 
 ```text
 Initialized    true
 Sealed         false
 ```
 
-## 9. Vault CLI ကနေ Login ဝင်မယ်
+`Sealed false` ဖြစ်သွားပြီဆိုရင် Vault Server က Request တွေကို လက်ခံဖို့ Ready ဖြစ်နေပါပြီ။
+
+## Vault CLI ကနေ Login ဝင်ပါမယ်
+
+Initialization လုပ်တုန်းက ရရှိထားတဲ့ Initial Root Token ကို အသုံးပြုပြီး Vault CLI ကနေ Login ဝင်ပါမယ်။
 
 ```bash
 vault login
 ```
 
-Prompt ပေါ်လာရင် သိမ်းထားတဲ့ **Initial Root Token** ကိုထည့်ပါ။
+Prompt ပေါ်လာရင် Root Token ကို ထည့်ပါ။ Login အောင်မြင်သွားရင် Token Information နဲ့ ချိတ်ဆက်ထားတဲ့ Policy တွေကို မြင်ရပါမယ်။
 
-Vault နဲ့ချိတ်ဆက်နိုင်ပြီလား စစ်ပါ။
+Root Token မှာ Vault Permission အားလုံးရှိတဲ့အတွက် Production Application တွေမှာ Root Token ကို ထည့်ပြီး အသုံးပြုတာမျိုး မလုပ်သင့်ပါဘူး။ ဒီ Token ကို Local Training Lab အတွက်ပဲ အသုံးပြုပါမယ်။
 
-```bash
-vault status
+Production မှာတော့ Application နဲ့ ကိုက်ညီတဲ့ Authentication Method, Role နဲ့ Least-privilege Policy တွေကို သီးခြား Configure လုပ်ပေးရမှာ ဖြစ်ပါတယ်။
+
+## Vault Web UI ကို ဖွင့်ပါမယ်
+
+Browser မှာ အောက်ပါ URL ကို ဖွင့်ပါ။
+
+```text
+http://127.0.0.1:8200/ui/
 ```
 
-Initial Root Token မှာ permission အကုန်ရှိပါတယ်။ ဒီ training lab အတွက်ပဲသုံးပါ။ Production Application တွေအတွက် သက်ဆိုင်ရာ Auth Method နဲ့ Least-privilege Policy ကိုသုံးရပါမယ်။
+Login Method မှာ **Token** ကိုရွေးပြီး Root Token ကို အသုံးပြုကာ Login ဝင်ပါ။ Vault UI ထဲမှာ Secrets Engines, Access, Policies နဲ့ Tools စတဲ့ Menu တွေကို မြင်ရပါမယ်။
 
-## 10. Vault Web UI ကိုဖွင့်မယ်
+Screen Recording လုပ်နေတယ်ဆိုရင် Token Value အစစ် မပေါ်သွားအောင် သတိထားပါ။
 
-Browser မှာ အောက်ပါ URL ကိုဖွင့်ပါ။
+## Seal နဲ့ Unseal ကို ပြန်စမ်းပါမယ်
 
-**http://127.0.0.1:8200/ui/**
-
-Authentication Method မှာ **Token** ကိုရွေးပြီး Root Token နဲ့ login ဝင်ပါ။
-
-Screen recording လုပ်နေတယ်ဆိုရင် Token တန်ဖိုးကို မပြမိအောင်သတိထားပါ။
-
-## 11. Seal နဲ့ Unseal ကို ထပ်စမ်းမယ်
-
-**Terminal 2** မှာ login ဝင်ထားပြီးနောက် Vault ကို seal လုပ်ပါ။
+Vault CLI မှာ Login ဝင်ထားပြီးနောက် Vault ကို Manual Seal လုပ်ကြည့်ပါမယ်။
 
 ```bash
 vault operator seal
 ```
 
-Status စစ်ပါ။
+Status စစ်ကြည့်ပါ။
 
 ```bash
 vault status
 ```
 
-`Sealed true` ဖြစ်သွားရပါမယ်။ Sealed ဖြစ်နေချိန်မှာ Secret တွေကိုဖတ်လို့မရပါဘူး။
+`Sealed true` ဖြစ်သွားရပါမယ်။ ဒီအချိန်မှာ Vault UI ကိုဖွင့်ထားရင်လည်း Vault က Sealed ဖြစ်နေကြောင်း ပြပါလိမ့်မယ်။
 
-Vault ကိုပြန် unseal လုပ်ပါ။
+Vault ကို ပြန်အသုံးပြုဖို့ Unseal ပြန်လုပ်ပါ။
 
 ```bash
 vault operator unseal
-```
-
-သိမ်းထားတဲ့ Unseal Key ကိုထည့်ပြီး status ပြန်စစ်ပါ။
-
-```bash
 vault status
 ```
 
-`Sealed false` ဖြစ်သွားရပါမယ်။
+Prompt မှာ အရင်သိမ်းထားတဲ့ Unseal Key ကို ပြန်ထည့်ပေးပါ။ Status မှာ `Sealed false` ဖြစ်သွားရင် Vault ကို ပြန်အသုံးပြုလို့ရပါပြီ။
 
-CLI က authentication ပြန်တောင်းရင် `vault login` ကို run ပြီး Root Token ထည့်ပါ။
+## Vault Server Restart ပြီး Data ရှိနေသေးလား စစ်ပါမယ်
 
-## 12. Vault Server Restart စမ်းမယ်
+ကျွန်တော်တို့က Storage Backend အနေနဲ့ Raft ကို အသုံးပြုထားတဲ့အတွက် Vault Data တွေကို `~/vault-lab/vault-data` Directory ထဲမှာ Persistent သိမ်းထားပါတယ်။
 
-Vault data ကို `~/vault-lab/vault-data` ထဲမှာ persistent သိမ်းထားပါတယ်။
-
-**Terminal 1** မှာ `Ctrl+C` နှိပ်ပြီး Vault Server ကိုရပ်ပါ။ ပြီးရင် ပြန် run ပါ။
+Terminal 1 မှာ `Ctrl+C` နှိပ်ပြီး Vault Server ကို ရပ်ပါ။ ပြီးရင် အောက်ပါ Command နဲ့ ပြန် Run ပါ။
 
 ```bash
 cd ~/vault-lab
 vault server -config=./vault.hcl
 ```
 
-**Terminal 2** မှာ status ပြန်စစ်ပါ။
+Terminal 2 မှာ Status ပြန်စစ်ပါ။
 
 ```bash
 vault status
 ```
 
-Manual unseal သုံးထားတဲ့အတွက် restart ပြီးရင် Vault က sealed state နဲ့ပြန်တက်လာပါမယ်။ အရင်သိမ်းထားတဲ့ Key နဲ့ပဲ unseal ပြန်လုပ်ပါ။
+Vault Server Restart ဖြစ်သွားပေမယ့် `Initialized true` ဖြစ်နေသေးတာကို မြင်ရပါမယ်။ Raft Storage ထဲမှာ Initialization Data ရှိနေပြီးသားဖြစ်တဲ့အတွက် `vault operator init` ကို နောက်တစ်ကြိမ် ထပ် Run စရာ မလိုပါဘူး။
+
+Manual Unseal ကို အသုံးပြုထားတာဖြစ်တဲ့အတွက် Server Restart ပြီးရင် Vault က Sealed State နဲ့ ပြန်တက်လာပါမယ်။ အရင်သိမ်းထားတဲ့ Unseal Key ကို အသုံးပြုပြီး Unseal ပြန်လုပ်ပေးပါ။
 
 ```bash
 vault operator unseal
 vault status
 ```
 
-> `vault operator init` ကို ထပ်မလုပ်ပါနဲ့။ Initialize လုပ်ထားတဲ့ data က Raft storage directory ထဲမှာရှိနေပြီးသားဖြစ်ပါတယ်။
+## မကြာခဏ ကြုံရနိုင်တဲ့ Error တွေ
 
-## 13. မကြာခဏတွေ့ရတဲ့ Error များ
+### Connection refused
 
-| ပြဿနာ | စစ်ဆေးရမည့်အချက် |
-|---|---|
-| `brew: command not found` | [Homebrew](https://brew.sh/) ကိုအရင် install လုပ်ပါ။ |
-| `vault: command not found` | Vault installation နဲ့ shell `PATH` ကိုစစ်ပါ။ |
-| Connection refused | Terminal 1 မှာ Vault run နေသလား၊ `VAULT_ADDR` မှန်သလားစစ်ပါ။ |
-| Address already in use | Port `8200` ကိုသုံးနေတဲ့ process ရှိနေပါတယ်။ အဲ့ဒီ process ကိုအရင်ရပ်ပါ။ |
-| `server is not yet initialized` | Storage အသစ်ဆိုရင် `vault operator init` ကိုတစ်ကြိမ်ပဲ run ပါ။ |
-| `Vault is sealed` | သိမ်းထားတဲ့ Unseal Key နဲ့ `vault operator unseal` လုပ်ပါ။ |
-| `permission denied` | Token, authentication နဲ့ ချိတ်ထားတဲ့ policy ကိုစစ်ပါ။ |
-| `Vault is already initialized` | Data ကိုမဖျက်ပါနဲ့။ Status စစ်ပြီး unseal/login ဆက်လုပ်ပါ။ |
-| Web UI မဖွင့်နိုင်ခြင်း | Server run နေသလား၊ `ui = true` ဖြစ်သလားစစ်ပြီး `/ui/` URL ကိုဖွင့်ပါ။ |
+Terminal 1 မှာ Vault Server Run နေသလား စစ်ပါ။ `VAULT_ADDR` ကလည်း `http://127.0.0.1:8200` ဖြစ်နေရပါမယ်။
 
-## 14. Lab ပြီးရင် ရထားရမယ့် Result
+```bash
+echo $VAULT_ADDR
+```
 
-- Vault CLI ကို Homebrew နဲ့ install လုပ်ထားနိုင်ခြင်း
-- `vault.hcl` နဲ့ normal Vault Server run နိုင်ခြင်း
-- Raft Storage ဘယ်နေရာမှာသိမ်းထားလဲ နားလည်ခြင်း
-- Initialize ကို storage တစ်ခုအတွက် တစ်ကြိမ်ပဲလုပ်ရမယ်ဆိုတာ သိခြင်း
-- Seal နဲ့ Unseal ရဲ့ကွာခြားချက်ကို လက်တွေ့စမ်းထားခြင်း
-- Root Token နဲ့ Unseal Key ရဲ့တာဝန် မတူတာကိုနားလည်ခြင်း
-- CLI နဲ့ Web UI နှစ်ခုလုံးကနေ login ဝင်နိုင်ခြင်း
-- Restart ပြီးနောက် data persistence နဲ့ sealed state ကိုစစ်ထားခြင်း
+### Address already in use
 
-## နောက် Lesson မှာ ဘာဆက်လုပ်မလဲ?
+Port `8200` ကို တခြား Process တစ်ခုက အသုံးပြုနေပြီးသား ဖြစ်နိုင်ပါတယ်။ အရင် Run ထားတဲ့ Vault Server ရှိမရှိ စစ်ပြီး သက်ဆိုင်ရာ Process ကို ရပ်ပေးဖို့ လိုအပ်ပါတယ်။
 
-Vault Server ကိုတည်ဆောက်ပြီး operational ဖြစ်အောင်လုပ်နိုင်ပါပြီ။ နောက် Lesson တွေမှာ KV Secret Engine ကိုသုံးပြီး Secret ရေးခြင်း/ဖတ်ခြင်း၊ Policy နဲ့ access ကန့်သတ်ခြင်း၊ Application နဲ့ Kubernetes ကနေ Vault ကို authenticate လုပ်ခြင်းတွေ ဆက်လေ့လာနိုင်ပါပြီ။
+### Vault is sealed
+
+Vault က Sealed State မှာ ရှိနေတဲ့အတွက် Secret Operations တွေကို ပြုလုပ်လို့ မရသေးတာ ဖြစ်ပါတယ်။ သိမ်းထားတဲ့ Unseal Key ကို အသုံးပြုပြီး Unseal လုပ်ပါ။
+
+```bash
+vault operator unseal
+```
+
+### Vault is already initialized
+
+ဒီ Error ရရင် Vault Data ကို ဖျက်ပြီး Initialize ပြန်လုပ်တာမျိုး မလုပ်ပါနဲ့။ ရှိပြီးသား Storage ကို အသုံးပြုပြီး Status, Unseal နဲ့ Login Process ကိုပဲ ဆက်လုပ်ပါ။
+
+## ဒီနေ့မှာ ဘာတွေ လေ့လာခဲ့လဲ?
+
+ဒီနေ့မှာတော့ macOS ပေါ်မှာ HashiCorp Vault ကို Install လုပ်ပြီး Raft Storage ကို အသုံးပြုထားတဲ့ Normal Vault Server တစ်ခုကို Run ခဲ့ပါတယ်။
+
+Vault Initialization ကို Storage တစ်ခုအတွက် တစ်ကြိမ်ပဲ ပြုလုပ်ရမယ်ဆိုတာ၊ Server Restart တိုင်း Manual Unseal ပြန်လုပ်ရတယ်ဆိုတာနဲ့ Unseal Key နဲ့ Root Token ရဲ့ အသုံးပြုပုံ မတူတာကိုလည်း လက်တွေ့စမ်းသပ်ခဲ့ပြီး ဖြစ်ပါတယ်။
+
+နောက် Lesson တွေမှာတော့ KV Secrets Engine ကို အသုံးပြုပြီး Secret Create နဲ့ Read လုပ်တာ၊ Vault Policy နဲ့ Access Permission ကန့်သတ်တာ၊ Kubernetes Application တွေက Vault ဆီ Authenticate လုပ်တာတွေကို ဆက်လက်လေ့လာသွားပါမယ်။
 
 ## References
 
 - [Install Vault](https://developer.hashicorp.com/vault/install)
-- [Vault Configuration](https://developer.hashicorp.com/vault/docs/configuration)
+- [Vault Server Configuration](https://developer.hashicorp.com/vault/docs/configuration)
 - [Integrated Storage](https://developer.hashicorp.com/vault/docs/configuration/storage/raft)
 - [Vault Operator Init](https://developer.hashicorp.com/vault/docs/commands/operator/init)
 - [Vault Operator Unseal](https://developer.hashicorp.com/vault/docs/commands/operator/unseal)
-
-**Video 3 — KV Secrets Engine: Store and Retrieve Secrets**
-
-Reuse the same `~/vault-lab` directory and Vault server. You do **not** need to initialize it again.
-
-## Official references
-
-- [Install HashiCorp Vault](https://developer.hashicorp.com/vault/install)
-- [Integrated Storage (Raft) Configuration](https://developer.hashicorp.com/vault/docs/configuration/storage/raft)
-- [TCP Listener Configuration](https://developer.hashicorp.com/vault/docs/configuration/listener/tcp)
-- [Vault `operator init` Command](https://developer.hashicorp.com/vault/docs/commands/operator/init)
-- [Vault Raft Storage Tutorial](https://developer.hashicorp.com/vault/tutorials/raft/raft-storage)

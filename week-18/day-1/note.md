@@ -1,115 +1,125 @@
-# HashiCorp Vault ကို ဘာကြောင့်သုံးရတာလဲ?
+# Day 1 | Vault Introduction
 
-Application တစ်ခု Production ပေါ်တင်ဖို့ စဉ်းစားလိုက်ရင် Database Password, API Key, Cloud Credential, TLS Certificate စတဲ့ Secret တွေ မဖြစ်မနေပါလာပါတယ်။
+ကျွန်တော်တို့ Application တွေကို Production ပေါ်မှာ Deploy လုပ်တဲ့အခါ Database Password, API Key, JWT Secret, Access Token စတဲ့ Sensitive Information တွေ မဖြစ်မနေ အသုံးပြုရပါတယ်။
 
-အဲ့ဒီ Secret တွေကို `.env` file ထဲထည့်တာ၊ CI/CD Variable ထဲထည့်တာ၊ Kubernetes Secret အဖြစ်သိမ်းတာတွေက စတင်ဖို့တော့ အဆင်ပြေပါတယ်။ ဒါပေမယ့် System ကြီးလာတာနဲ့အမျှ Secret တွေကို **ဘယ်သူက အသုံးပြုထားလဲ၊ ဘယ်အချိန်မှာ ပြောင်းရမလဲ၊ Leak ဖြစ်သွားရင် ဘယ်လို revoke လုပ်မလဲ** ဆိုတဲ့ပြဿနာတွေ စလာပါတယ်။
+ပုံမှန်အားဖြင့် Project စလုပ်တဲ့အချိန်မှာတော့ ဒီလို Secret တွေကို `.env` File ထဲထည့်တာ၊ CI/CD Variables ထဲမှာ သိမ်းထားတာ ဒါမှမဟုတ် Kubernetes Secret အနေနဲ့ Create လုပ်ထားတာမျိုးတွေ ပြုလုပ်ကြပါတယ်။
 
-ဒီ Week မှာ အဲ့ဒီပြဿနာတွေကို ဖြေရှင်းဖို့ HashiCorp Vault ကို လေ့လာပါမယ်။
+Application တစ်ခု၊ Server တစ်လုံးလောက်ပဲ ရှိတဲ့အချိန်မှာတော့ Manage လုပ်ရတာ အရမ်းမခက်သေးပါဘူး။ ဒါပေမယ့် Application တွေ၊ Environment တွေနဲ့ Kubernetes Cluster တွေ များလာတဲ့အခါ Secret တွေကို ဘယ်နေရာမှာ သိမ်းထားလဲ၊ ဘယ် Application က ဘယ် Secret ကို Access လုပ်ခွင့်ရှိလဲ၊ Credential တစ်ခု Leak ဖြစ်သွားရင် ဘယ်လို Revoke လုပ်မလဲဆိုတဲ့ ပြဿနာတွေ ရှိလာပါတယ်။
 
-## Secret ဆိုတာဘာလဲ?
+ဒီနေ့မှာတော့ ဒီလို Secret Management ပြဿနာတွေကို ဖြေရှင်းဖို့ အသုံးပြုနိုင်တဲ့ **HashiCorp Vault** အကြောင်းကို ပြောပြသွားပါမယ်။
 
-Secret ဆိုတာ Public မဖြစ်သင့်တဲ့ sensitive information ကို ဆိုလိုပါတယ်။ ဥပမာ—
+## Secret ဆိုတာ ဘာလဲ?
 
-- Database username နှင့် password
-- AWS Access Key နှင့် Secret Access Key
-- GitHub token
-- Third-party API key
-- SSH private key
-- TLS private key နှင့် certificate
-- Encryption key
+Secret ဆိုတာ Public မဖြစ်သင့်တဲ့ Sensitive Information တွေကို ဆိုလိုတာ ဖြစ်ပါတယ်။
 
-Source code ထဲမှာ Secret ကို hardcode လုပ်ထားရင် Git history ထဲကနေ ပြန်ရှာနိုင်ပါတယ်။ Repository ကို private ထားတာတစ်ခုတည်းနဲ့လည်း လုံခြုံပြီလို့ မယူဆသင့်ပါဘူး။ Developer laptop, build log, container image နဲ့ deployment manifest တွေကနေပါ Secret leak ဖြစ်နိုင်ပါတယ်။
+ဥပမာ -
 
-## Secret Management မရှိရင် ဘာတွေဖြစ်နိုင်လဲ?
+- Database Username နဲ့ Password
+- AWS Access Key နဲ့ Secret Access Key
+- GitHub Personal Access Token
+- Third-party API Key
+- SSH Private Key
+- TLS Private Key နဲ့ Certificate
+- Encryption Key
 
-### Secret sprawl
+Secret တွေကို Source Code ထဲမှာ တိုက်ရိုက် Hardcode ရေးထားမယ်ဆိုရင် Git Repository, Git Commit History, Build Log နဲ့ Container Image Layer တွေကနေ ပြန်လည်တွေ့ရှိနိုင်ပါတယ်။
 
-တူညီတဲ့ credential တစ်ခုကို server အများကြီး၊ pipeline အများကြီးမှာ copy လုပ်ထားမိပါတယ်။ ဘယ်နေရာတွေမှာသုံးထားလဲ မသိတော့တဲ့အခါ rotate လုပ်ဖို့ခက်သွားပါတယ်။
+Private Repository ဖြစ်နေရင်တောင် Repository ကို Access လုပ်ခွင့်ရှိတဲ့သူတွေက Secret တွေကို မြင်နိုင်တာကြောင့် Production Environment အတွက် လုံခြုံတဲ့နည်းလမ်းတစ်ခုလို့ မဆိုနိုင်ပါဘူး။
 
-### Long-lived credentials
+Secret တစ်ခု Git Repository ပေါ် မတော်တဆ Push တင်မိပြီး ပြန်ဖျက်လိုက်ရုံနဲ့လည်း မလုံလောက်ပါဘူး။ Git History ထဲမှာ ကျန်နေနိုင်တဲ့အတွက် သက်ဆိုင်ရာ Credential ကိုပါ Revoke ဒါမှမဟုတ် Rotate လုပ်ပေးဖို့ လိုအပ်ပါတယ်။
 
-တစ်ခါထုတ်ထားတဲ့ password သို့မဟုတ် token ကို လနှင့်ချီ၊ နှစ်နှင့်ချီ မပြောင်းဘဲသုံးနေတတ်ပါတယ်။ Credential leak ဖြစ်သွားရင် attacker က revoke မလုပ်မချင်း ဆက်သုံးနိုင်ပါတယ်။
+## Application တွေ များလာရင် ဘာပြဿနာတွေ ဖြစ်လာနိုင်လဲ?
 
-### Too much access
+ဥပမာ ကျွန်တော်တို့မှာ Dev, UAT နဲ့ Production ဆိုပြီး Environment သုံးခုရှိတယ်ဆိုပါစို့။ Environment တစ်ခုချင်းစီမှာ Database Password, API Key နဲ့ Access Token တွေရှိနေပါမယ်။
 
-Application တစ်ခုလိုအပ်တာထက်ပိုတဲ့ credential ကိုပေးထားမိရင် compromise ဖြစ်တဲ့အချိန် impact ပိုကြီးပါတယ်။ Production မှာ Least Privilege သဘောတရားနဲ့ access ပေးသင့်ပါတယ်။
+ဒီ Secret တွေကို Server တစ်လုံးချင်းစီ၊ CI/CD Pipeline တစ်ခုချင်းစီနဲ့ Kubernetes Cluster တစ်ခုချင်းစီမှာ Copy ကူးပြီး သိမ်းထားမယ်ဆိုရင် Secret တစ်ခုကို ပြောင်းချင်တဲ့အခါ ဘယ်နေရာတွေမှာ လိုက်ပြောင်းရမလဲဆိုတာ စီမံရခက်လာပါတယ်။
 
-### No audit trail
+ဒီလို Secret တွေ နေရာအနှံ့ ပြန့်ကျဲနေတာကို **Secret Sprawl** လို့ ခေါ်ပါတယ်။
 
-Secret တစ်ခုကို ဘယ် user သို့မဟုတ် application က ဘယ်အချိန်မှာဖတ်သွားလဲ မသိရင် incident investigation လုပ်ဖို့ခက်ပါတယ်။
+နောက်ထပ်တွေ့ရတတ်တဲ့ ပြဿနာတွေကတော့ -
 
-## Vault က ဘာကိုဖြေရှင်းပေးသလဲ?
+1. တစ်ခါ Create လုပ်ထားတဲ့ Password နဲ့ Token ကို အချိန်အကြာကြီး မပြောင်းဘဲ အသုံးပြုနေခြင်း
+2. Application တစ်ခုလိုအပ်တာထက် ပိုများတဲ့ Permission ပေးထားခြင်း
+3. Secret ကို ဘယ်သူက ဘယ်အချိန်မှာ Access လုပ်ခဲ့လဲ မသိနိုင်ခြင်း
+4. Credential Leak ဖြစ်သွားတဲ့အခါ ချက်ချင်း Revoke မလုပ်နိုင်ခြင်း
+5. Secret Rotation လုပ်တိုင်း Application အများကြီးကို Manual လိုက်ပြင်နေရခြင်း
 
-Vault က Secret တွေကို central place တစ်ခုမှာ စနစ်တကျသိမ်းဆည်း၊ ထုတ်ပေး၊ revoke လုပ်နိုင်အောင် တည်ဆောက်ထားတဲ့ secrets management system ဖြစ်ပါတယ်။
+ဒီလို Requirement တွေ ရှိလာတဲ့အခါ Secret တွေကို တစ်နေရာတည်းကနေ Manage လုပ်နိုင်မယ့် System တစ်ခု လိုအပ်လာပါတယ်။
 
-Vault ရဲ့အဓိက capability တွေက—
+## HashiCorp Vault ဆိုတာ ဘာလဲ?
 
-- Static secrets ကို encrypted storage ထဲမှာ သိမ်းဆည်းနိုင်ခြင်း
-- User နဲ့ application တွေကို authentication စစ်နိုင်ခြင်း
-- Policy နဲ့ ဘယ်သူက ဘာကိုလုပ်နိုင်မလဲ သတ်မှတ်နိုင်ခြင်း
-- Database နဲ့ cloud platform တွေအတွက် short-lived dynamic credentials ထုတ်ပေးနိုင်ခြင်း
-- Lease သက်တမ်းကုန်သွားတဲ့ credential ကို အလိုအလျောက် revoke လုပ်နိုင်ခြင်း
-- Secret access ကို audit log မှာ မှတ်တမ်းတင်နိုင်ခြင်း
-- Encryption as a Service အဖြစ်အသုံးပြုနိုင်ခြင်း
+HashiCorp Vault ဆိုတာ Password, API Key, Token, Certificate စတဲ့ Sensitive Information တွေကို စနစ်တကျ သိမ်းဆည်းဖို့၊ Access Control လုပ်ဖို့နဲ့ Manage လုပ်ဖို့ အသုံးပြုတဲ့ **Secret Management Tool** တစ်ခု ဖြစ်ပါတယ်။
 
-Vault ကို password manager တစ်ခုလိုပဲ မမြင်သင့်ပါဘူး။ Identity, policy, secret lifecycle နဲ့ audit ကိုတစ်နေရာတည်းမှာ ထိန်းချုပ်ပေးတဲ့ security system တစ်ခုဖြစ်ပါတယ်။
+Vault ကို Password သိမ်းထားတဲ့ Storage တစ်ခုလို့ပဲ မမြင်သင့်ပါဘူး။ ဘယ် User ဒါမှမဟုတ် Application က ဘယ် Secret ကို Access လုပ်ခွင့်ရှိမလဲဆိုတာ Policy နဲ့ ကန့်သတ်နိုင်သလို သက်တမ်းအကန့်အသတ်ရှိတဲ့ Credential တွေကိုလည်း Generate လုပ်ပေးနိုင်ပါတယ်။
 
-## Vault ရဲ့ အဓိက Flow
+Vault ကို အသုံးပြုခြင်းအားဖြင့် အောက်ပါ Feature တွေကို အသုံးပြုနိုင်ပါတယ်။
 
-Application သို့မဟုတ် User တစ်ယောက်က Vault ထဲက Secret တစ်ခုကို တန်းဖတ်လို့မရပါဘူး။ ပုံမှန် flow က—
+- Centralized Secret Management
+- Encryption at Rest
+- Policy-based Access Control
+- Dynamic Secret Generation
+- Credential Rotation
+- Credential Revocation
+- Audit Logging
+- Multiple Authentication Methods
+
+## Static Secret နဲ့ Dynamic Secret ဘာကွာလဲ?
+
+ကျွန်တော်တို့ Database Password တစ်ခုကို Vault ရဲ့ Key-Value Secrets Engine ထဲမှာ ကိုယ်တိုင် ထည့်သိမ်းထားတယ်ဆိုရင် ဒါကို Static Secret လို့ သတ်မှတ်နိုင်ပါတယ်။ Password ပြောင်းချင်ရင် ကိုယ်တိုင် ပြန်ပြောင်းပေးရပါမယ်။
+
+Dynamic Secret ကတော့ Application က လိုအပ်တဲ့အချိန်မှာ Vault က Credential အသစ်တစ်ခုကို Generate လုပ်ပေးတာ ဖြစ်ပါတယ်။
+
+ဥပမာ Database Secrets Engine ကို Configure လုပ်ထားမယ်ဆိုရင် Application က Vault ဆီမှာ Database Credential တောင်းတဲ့အချိန်တိုင်း Username နဲ့ Password အသစ်တစ်ခု ထုတ်ပေးနိုင်ပါတယ်။ အဲ့ဒီ Credential မှာ သက်တမ်းရှိပြီး သက်တမ်းကုန်သွားရင် Vault က Revoke လုပ်ပေးနိုင်ပါတယ်။
+
+```text
+Application
+    ↓
+HashiCorp Vault
+    ↓
+Temporary Database Credential
+    ↓
+Expires and gets revoked
+```
+
+ဒီနည်းလမ်းကို အသုံးပြုခြင်းအားဖြင့် Application အများကြီးက Long-lived Database Password တစ်ခုတည်းကို Share လုပ်ပြီး အသုံးပြုနေစရာ မလိုတော့ပါဘူး။
+
+Vault ထဲမှာ Password တစ်ခုကို ပုံမှန် Key-Value ပုံစံနဲ့ သိမ်းထားရုံနဲ့ Dynamic Secret ဒါမှမဟုတ် Automatic Rotation ဖြစ်လာတာတော့ မဟုတ်ပါဘူး။ သက်ဆိုင်ရာ Secrets Engine နဲ့ Rotation Mechanism တွေကို Configure လုပ်ပေးဖို့ လိုအပ်ပါတယ်။
+
+## Vault က ဘယ်လို အလုပ်လုပ်သလဲ?
+
+User ဒါမှမဟုတ် Application တစ်ခုက Vault ထဲက Secret ကို တန်းပြီး Access လုပ်လို့ မရပါဘူး။ အရင်ဆုံး Vault ဆီမှာ Authenticate လုပ်ဖို့ လိုအပ်ပါတယ်။
+
+Authentication အောင်မြင်သွားရင် Vault က Token တစ်ခု ထုတ်ပေးပါမယ်။ အဲ့ဒီ Token နဲ့ ချိတ်ဆက်ထားတဲ့ Policy ကိုစစ်ပြီး လိုအပ်တဲ့ Secret Path ကို Access လုပ်ခွင့်ရှိမှသာ Secret ကို Read ဒါမှမဟုတ် Write လုပ်နိုင်မှာ ဖြစ်ပါတယ်။
 
 ```text
 User / Application
-        |
-        | 1. Authenticate
-        v
-      Vault
-        |
-        | 2. Return a token
-        v
-  Policy evaluation
-        |
-        | 3. Allow or deny the request
-        v
- Secret Engine / Protected data
+        ↓
+Authentication Method
+        ↓
+Vault Token
+        ↓
+Policy Check
+        ↓
+Secret Engine
 ```
 
-1. User သို့မဟုတ် Application က Vault ကို authenticate လုပ်ပါတယ်။
-2. Authentication အောင်မြင်ရင် Vault Token တစ်ခုရပါတယ်။
-3. Token နဲ့ချိတ်ထားတဲ့ Policy ကို Vault ကစစ်ပါတယ်။
-4. Policy ကခွင့်ပြုမှသာ Secret ကိုဖတ်ခြင်း၊ ရေးခြင်း သို့မဟုတ် credential အသစ်ထုတ်ခြင်းကို လုပ်နိုင်ပါတယ်။
-
-## Vault Architecture ကို နားလည်ထားသင့်တဲ့အချက်များ
-
-### Vault Server
-
-Vault API, authentication, policy checking, secret engines နဲ့ audit workflow တွေကို ကိုင်တွယ်ပေးတဲ့ အဓိက service ဖြစ်ပါတယ်။ CLI, Web UI နဲ့ Application တွေအားလုံးက Vault Server ကိုဆက်သွယ်ပါတယ်။
-
-### Storage Backend
-
-Vault configuration နဲ့ encrypted data တွေသိမ်းတဲ့နေရာဖြစ်ပါတယ်။ ဒီ lab မှာ Integrated Storage ဖြစ်တဲ့ Raft ကိုသုံးပါမယ်။ Storage ထဲမှာ data ရှိနေရုံနဲ့ plaintext secret ကို ဖတ်လို့မရပါဘူး။ Vault က data ကို encrypt လုပ်ပြီးမှ storage ထဲရေးပါတယ်။
-
-### Barrier Encryption
-
-Vault ထဲကိုဝင်လာတဲ့ sensitive data ကို encryption barrier ဖြတ်ပြီး storage backend ထဲသိမ်းပါတယ်။ Vault sealed ဖြစ်နေတဲ့အချိန်မှာ encryption key ကိုအသုံးမပြုနိုင်တဲ့အတွက် data ကိုဖတ်လို့မရပါဘူး။
-
-### Auth Methods
-
-Vault ကို ဘယ် identity နဲ့ဝင်လာတယ်ဆိုတာ စစ်ပေးပါတယ်။ ဥပမာ—
+Vault မှာ အသုံးပြုနိုင်တဲ့ Authentication Methods တွေ အများကြီးရှိပါတယ်။
 
 - Token
 - Username and Password
 - GitHub
 - LDAP
-- Kubernetes ServiceAccount
-- AWS IAM
+- Kubernetes
+- AWS
 - OIDC
 
-Production မှာ application ကို root token ပေးမသုံးသင့်ပါဘူး။ Run နေတဲ့ environment နဲ့ကိုက်ညီတဲ့ Auth Method ကိုသုံးသင့်ပါတယ်။
+Production Application တစ်ခုကို Root Token ထည့်ပေးပြီး အသုံးပြုတာမျိုး မလုပ်သင့်ပါဘူး။ Application Run နေတဲ့ Environment နဲ့ ကိုက်ညီတဲ့ Authentication Method ကိုရွေးပြီး လိုအပ်တဲ့ Permission ပဲ ရရှိအောင် Policy နဲ့ ကန့်သတ်ပေးသင့်ပါတယ်။
 
-### Policies
+## Vault Policy ဆိုတာ ဘာလဲ?
 
-Policy က Vault path တစ်ခုချင်းစီအတွက် read, create, update, delete စတဲ့ capability တွေကို သတ်မှတ်ပေးပါတယ်။ Default က deny ဖြစ်ပြီး လိုအပ်တဲ့ access ကိုပဲ ထပ်ပေးသင့်ပါတယ်။
+Vault Policy က ဘယ် Secret Path ကို ဘယ်လို Access လုပ်ခွင့်ရှိမလဲဆိုတာ သတ်မှတ်ပေးတာ ဖြစ်ပါတယ်။
+
+ဥပမာ Payment Application တစ်ခုက `secret/data/payments/` အောက်မှာရှိတဲ့ Secret တွေကို Read လုပ်ခွင့်ပဲ ရှိရမယ်ဆိုရင် အောက်ပါအတိုင်း Policy ရေးနိုင်ပါတယ်။
 
 ```hcl
 path "secret/data/payments/*" {
@@ -117,83 +127,74 @@ path "secret/data/payments/*" {
 }
 ```
 
-ဒီ policy က `secret/data/payments/` အောက်က secret တွေကို read လုပ်ခွင့်ပဲပေးထားတာဖြစ်ပါတယ်။
+ဒီ Policy ကို အသုံးပြုထားတဲ့ Identity က သတ်မှတ်ထားတဲ့ Path အောက်က Secret တွေကို Read လုပ်နိုင်ပေမယ့် Delete လုပ်တာ၊ တခြား Application ရဲ့ Secret ကို Access လုပ်တာမျိုး မလုပ်နိုင်ပါဘူး။
 
-### Secret Engines
+Production Environment မှာတော့ Default Deny နဲ့ Least Privilege Principle ကို အသုံးပြုပြီး လိုအပ်တဲ့ Permission ပဲ ပေးသင့်ပါတယ်။
 
-Secret Engine က data ကို သိမ်းပေးတာ သို့မဟုတ် credential ကို အချိန်တိုအတွင်း အသစ်ထုတ်ပေးတာလုပ်ပါတယ်။
+## Vault Secrets Engine ဆိုတာ ဘာလဲ?
 
-- KV — Key/Value secret သိမ်းရန်
-- Database — Database credential အလိုအလျောက်ထုတ်ရန်
-- AWS — Temporary AWS credential ထုတ်ရန်
-- PKI — Certificate ထုတ်ရန်
-- Transit — Application data ကို encrypt/decrypt လုပ်ရန်
+Secrets Engine က Vault ထဲမှာ Data သိမ်းဆည်းတာ ဒါမှမဟုတ် Credential Generate လုပ်ပေးတာတွေကို ပြုလုပ်ပါတယ်။
 
-## Static Secret နဲ့ Dynamic Secret
+အသုံးများတဲ့ Secrets Engines တွေကတော့ -
 
-### Static Secret
+- **KV Secrets Engine** - Key-Value ပုံစံနဲ့ Secret သိမ်းဆည်းဖို့
+- **Database Secrets Engine** - Database Credential Generate လုပ်ဖို့
+- **AWS Secrets Engine** - Temporary AWS Credential Generate လုပ်ဖို့
+- **PKI Secrets Engine** - Certificate တွေ Generate လုပ်ဖို့
+- **Transit Secrets Engine** - Application Data ကို Encrypt နဲ့ Decrypt လုပ်ဖို့
 
-တန်ဖိုးကို ကိုယ်တိုင်ထည့်ပြီး ကိုယ်တိုင်ပြောင်းရတဲ့ Secret ဖြစ်ပါတယ်။ ဥပမာ existing database password ကို KV Secret Engine ထဲသိမ်းထားတာမျိုးပါ။
+Use Case ပေါ်မူတည်ပြီး Secrets Engine တစ်ခုထက်ပိုပြီး Enable လုပ်ကာ အသုံးပြုနိုင်ပါတယ်။
 
-### Dynamic Secret
+## Vault Architecture မှာ ဘာတွေ ပါဝင်သလဲ?
 
-Application ကလိုအပ်တဲ့အချိန်မှာ Vault က credential အသစ်ကို အလိုအလျောက်ထုတ်ပေးပါတယ်။ Credential မှာ lease duration ရှိပြီး သက်တမ်းကုန်ရင် revoke လုပ်နိုင်ပါတယ်။
+Vault Architecture ကို အခြေခံအားဖြင့် Client, Vault Server နဲ့ Storage Backend ဆိုပြီး မြင်နိုင်ပါတယ်။
 
-```text
-Application -> Vault -> Database user အသစ်ထုတ်ပေး
-                         |
-                         +-- TTL: 1 hour
-                         +-- Expired ဖြစ်ရင် revoke
-```
+CLI, Web UI နဲ့ Application တွေက Vault Server ရဲ့ API ကို အသုံးပြုပြီး Request ပို့ကြပါတယ်။ Vault Server က Authentication နဲ့ Policy ကို စစ်ပြီးမှ သက်ဆိုင်ရာ Secrets Engine ဆီ Request ပို့ပေးမှာ ဖြစ်ပါတယ်။
 
-Dynamic Secret သုံးရင် application တွေကြားမှာ permanent password တစ်ခုကို share လုပ်နေစရာမလိုတော့ပါဘူး။
+Vault Data ကိုတော့ Storage Backend ထဲမှာ သိမ်းထားပါတယ်။ ဒီ Course မှာတော့ Vault ရဲ့ Integrated Storage ဖြစ်တဲ့ **Raft Storage** ကို အသုံးပြုသွားပါမယ်။
 
-## Seal နဲ့ Unseal ဆိုတာဘာလဲ?
+Storage Backend ထဲမှာရှိတဲ့ Data ကို Plain Text အနေနဲ့ တိုက်ရိုက်သိမ်းထားတာ မဟုတ်ပါဘူး။ Vault က Encryption Barrier ကို အသုံးပြုပြီး Data ကို Encrypt လုပ်ပြီးမှ Storage ထဲကို ရေးပါတယ်။
 
-Vault Server စတင်တဲ့အချိန် data ရှိနေသော်လည်း plaintext အနေနဲ့ ဖတ်လို့မရသေးပါဘူး။ ဒီ state ကို **Sealed** လို့ခေါ်ပါတယ်။
+## Seal နဲ့ Unseal ဆိုတာ ဘာလဲ?
 
-Vault ကို operational ဖြစ်အောင် encryption key ကိုပြန်ဖွင့်ပေးတဲ့ process ကို **Unseal** လို့ခေါ်ပါတယ်။ Lab မှာ manual unseal ကိုလေ့လာမယ်။ Production မှာတော့ cloud KMS သို့မဟုတ် HSM နဲ့ Auto Unseal သုံးလေ့ရှိပါတယ်။
+Vault Server ကို Start လုပ်လိုက်တဲ့အချိန်မှာ Storage ထဲမှာ Data ရှိနေရင်တောင် Vault က အဲ့ဒီ Data ကို ချက်ချင်းဖတ်လို့ မရသေးပါဘူး။ ဒီအခြေအနေကို **Sealed State** လို့ ခေါ်ပါတယ်။
+
+Vault က Storage ထဲက Data ကို Decrypt လုပ်ဖို့ လိုအပ်တဲ့ Encryption Key ကို ပြန်လည်ရရှိအောင် လုပ်ပေးတဲ့ Process ကို **Unseal** လို့ ခေါ်ပါတယ်။
 
 ```text
-Vault starts
-    |
-    v
-  Sealed  -- unseal -->  Active and ready
+Vault Server Starts
+        ↓
+     Sealed
+        ↓
+      Unseal
+        ↓
+Ready to serve requests
 ```
+
+ဒီ Course Lab မှာတော့ Manual Unseal ကို အသုံးပြုပြီး လေ့လာသွားပါမယ်။ Production Environment တွေမှာတော့ AWS KMS, Azure Key Vault, Google Cloud KMS ဒါမှမဟုတ် HSM တွေကို အသုံးပြုပြီး Auto Unseal Configure လုပ်ထားနိုင်ပါတယ်။
 
 Unseal Key နဲ့ Root Token က မတူပါဘူး။
 
-- **Unseal Key** က encryption barrier ကိုဖွင့်ဖို့သုံးပါတယ်။
-- **Root Token** က Vault ထဲမှာ privileged API operations လုပ်ဖို့သုံးပါတယ်။
+- **Unseal Key** ကို Vault ရဲ့ Encryption Barrier ဖွင့်ဖို့ အသုံးပြုပါတယ်။
+- **Root Token** ကို Vault ထဲမှာ Privileged API Operations တွေ ပြုလုပ်ဖို့ အသုံးပြုပါတယ်။
 
-နှစ်ခုလုံးကို source code, note, screenshot, chat သို့မဟုတ် screen recording ထဲ မထည့်သင့်ပါဘူး။
+ဒီ Values နှစ်ခုလုံးကို GitHub, Note, Screenshot, Chat နဲ့ Screen Recording ထဲမှာ မပြမိအောင် သတိထားဖို့ လိုအပ်ပါတယ်။
 
-## Production မှာ ဘယ်လိုသုံးကြလဲ?
+## Kubernetes နဲ့ Vault ကို ဘယ်လို အသုံးပြုနိုင်လဲ?
 
-Kubernetes workload တစ်ခုအတွက် ဥပမာယူရင်—
+Kubernetes ပေါ်မှာ Run နေတဲ့ Application တစ်ခုက Kubernetes Service Account ကို အသုံးပြုပြီး Vault ဆီ Authenticate လုပ်နိုင်ပါတယ်။
 
-1. Pod က Kubernetes ServiceAccount နဲ့ Vault ကို authenticate လုပ်ပါတယ်။
-2. Vault က ServiceAccount identity ကို verify လုပ်ပါတယ်။
-3. ချိတ်ထားတဲ့ Policy အတိုင်းလိုအပ်တဲ့ Secret ကိုပဲထုတ်ပေးပါတယ်။
-4. Vault Agent Injector သို့မဟုတ် CSI Provider က Secret ကို Pod ထဲသို့ပေးနိုင်ပါတယ်။
-5. Audit Device က access event ကိုမှတ်တမ်းတင်ထားပါတယ်။
+Vault က Service Account Identity ကို Verify လုပ်ပြီး ချိတ်ဆက်ထားတဲ့ Role နဲ့ Policy အတိုင်း လိုအပ်တဲ့ Secret ကိုပဲ Access လုပ်ခွင့်ပေးမှာ ဖြစ်ပါတယ်။
 
-ဒီလိုသုံးရင် application image နဲ့ Kubernetes manifest ထဲမှာ Secret တန်ဖိုးကို hardcode လုပ်စရာမလိုတော့ပါဘူး။
+ဒီနည်းလမ်းကို အသုံးပြုခြင်းအားဖြင့် Long-lived Vault Token ကို Deployment YAML ထဲမှာ Hardcode ရေးထားစရာ မလိုတော့ပါဘူး။ Secret တွေကို Application ဆီပေးဖို့ Vault Agent Injector, Secrets Store CSI Driver နဲ့ External Secrets Operator စတဲ့ Integration နည်းလမ်းတွေကို အသုံးပြုနိုင်ပါတယ်။
 
-## ဒီ Week မှာ ဆက်လုပ်မယ့်အရာများ
+ဘယ် Integration Method ကို အသုံးပြုမလဲဆိုတာက Application Requirement နဲ့ ကိုယ်လိုချင်တဲ့ Secret Flow ပေါ် မူတည်ပါတယ်။ ဒီအပိုင်းတွေကို နောက်ပိုင်း Lesson တွေမှာ လက်တွေ့ဆက်လေ့လာသွားပါမယ်။
 
-Day 1 မှာ Vault ရဲ့ problem statement, architecture, authentication, policy, secret engine နဲ့ seal/unseal concept တွေကို နားလည်ထားပါပြီ။
+## နောက်နေ့မှာ ဘာဆက်လုပ်မလဲ?
 
-Day 2 မှာ—
+ဒီနေ့မှာတော့ HashiCorp Vault ကို ဘာကြောင့်အသုံးပြုသင့်လဲ၊ Static Secret နဲ့ Dynamic Secret ဘာကွာလဲ၊ Authentication, Policy, Secrets Engine နဲ့ Seal/Unseal Concept တွေ ဘယ်လိုအလုပ်လုပ်လဲဆိုတာ လေ့လာခဲ့ပြီး ဖြစ်ပါတယ်။
 
-- macOS မှာ Vault install လုပ်မယ်
-- Integrated Storage (Raft) နဲ့ normal Vault server run မယ်
-- Vault ကို initialize လုပ်မယ်
-- Seal / Unseal စမ်းမယ်
-- CLI နဲ့ Web UI ကနေ login ဝင်မယ်
-- Server restart ပြီး data persistence ကိုစစ်မယ်
-
-ဒီ lab ပြီးသွားရင် နောက် lesson တွေမှာ KV Secret Engine, Policy, Auth Method နဲ့ Kubernetes integration ကို ဆက်သွားနိုင်ပါပြီ။
+နောက်နေ့မှာတော့ macOS ပေါ်မှာ Vault ကို Install လုပ်ပြီး Integrated Storage ဖြစ်တဲ့ Raft ကိုအသုံးပြုထားတဲ့ Vault Server တစ်ခုကို ကိုယ်တိုင် Run ကြည့်ပါမယ်။ ပြီးရင် Vault Initialization, Seal, Unseal နဲ့ Web UI Login တွေကို လက်တွေ့ပြုလုပ်သွားပါမယ်။
 
 ## References
 
